@@ -131,10 +131,15 @@
     <div class="card wide-card">
       <h2>CONTENDERS</h2>
       <p class="hint">Every round played on this laptop. Sorted: highest score first, then fastest time.</p>
+      <div id="contenders-tabs">
+        <button type="button" data-tab="easy" class="tab-btn">EASY</button>
+        <button type="button" data-tab="medium" class="tab-btn selected">MEDIUM</button>
+        <button type="button" data-tab="hard" class="tab-btn">HARD</button>
+      </div>
       <p id="contenders-summary"></p>
       <div id="contenders-table-wrap">
         <table id="contenders-table">
-          <thead><tr><th>#</th><th>Name</th><th>Score</th><th>Time</th><th>Timer</th><th>Mode</th><th></th><th>Date</th></tr></thead>
+          <thead><tr><th>#</th><th>Name</th><th>Score</th><th>Time</th><th>Timer</th><th></th><th>Date</th></tr></thead>
           <tbody id="contenders-body"></tbody>
         </table>
         <p id="contenders-empty">No contenders yet. Be the first to get roasted.</p>

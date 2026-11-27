@@ -13,7 +13,9 @@
 //           audio = null -> the meme plays SILENT. No generated/robot voice,
 //           ever — entry.voice is only shown as text on screen. (v2: only
 //           roast-14 Kermit and roast-34 Speed-laughing are silent — no real
-//           sound exists for them anywhere.)
+//           sound exists for them anywhere. cheer-13 is silent too: its
+//           paired clip was a woman moaning — removed 2026-11-27 at the
+//           user's word, file deleted from the repo.)
 // It is NOT always the same base number: e.g. cheer-09 (DiCaprio slow clap)
 // plays cheer-13.mp3 (Applause), roast-01 (Ramsay) plays roast-15.mp3 (FAAAH),
 // roast-20 (Doge Emotional Damage) plays roast-05.mp3 (EMOTIONAL DAMAGE).
@@ -47,7 +49,9 @@
 // reveal + emergency meeting, evil laugh, bomboclat, pigeon hook (sfx).
 // v2 (2026-11-17): +32 real MyInstants mp3s (12 cheer + 20 roast) so every
 // meme except roast-14/roast-34 has a real paired sound, +6 timeout sounds.
-// 78 of 80 reaction memes paired. NO text-to-speech anywhere anymore.
+// 2026-11-27: cheer-13's paired clip removed (woman moaning) — its audio
+// is now null and the file is deleted. 77 of 80 reaction memes paired.
+// NO text-to-speech anywhere anymore.
 const MEMES = {
   "cheering": [
     { "file": "memes/cheering/cheer-01.mp4", "voice": "Let's go! That cat is dancing because YOU got it right!", "audio": "memes/cheering/cheer-10.mp3", "tier": "big" },
@@ -61,7 +65,7 @@ const MEMES = {
     { "file": "memes/cheering/cheer-10.mp4", "voice": "YES! Look at that win!", "audio": "memes/cheering/cheer-02.mp3", "tier": "big" },
     { "file": "memes/cheering/cheer-11.mp4", "voice": "SpongeBob and Patrick are celebrating YOU!", "audio": "memes/cheering/cheer-14.mp3", "tier": "big" },
     { "file": "memes/cheering/cheer-12.mp4", "voice": "SpongeBob dance! Correct!", "audio": "memes/cheering/cheer-12.mp3", "tier": "comeback" },
-    { "file": "memes/cheering/cheer-13.mp4", "voice": "Happy dance! You got it!", "audio": "memes/cheering/cheer-08.mp3", "tier": "comeback" },
+    { "file": "memes/cheering/cheer-13.mp4", "voice": "Happy dance! You got it!", "audio": null, "tier": "comeback" },
     { "file": "memes/cheering/cheer-14.mp4", "voice": "The whole Minion crowd is cheering for you!", "audio": "memes/cheering/cheer-01.mp3", "tier": "big" },
     { "file": "memes/cheering/cheer-15.mp4", "voice": "Yaaaay! You did it!", "audio": "memes/cheering/cheer-15.mp3", "tier": "big" },
     { "file": "memes/cheering/cheer-16.mp4", "voice": "Woohoo! Homer approves!", "audio": "memes/cheering/cheer-11.mp3", "tier": "comeback" },

@@ -110,6 +110,17 @@ h2 { font-size: 34px; margin: 8px 0; }
 .timer-pick button.selected, .mode-pick button.selected { background: #7cff00; transform: scale(1.12) rotate(0deg); }
 .mode-pick button[data-mode="easy"].selected { background: #ff8a80; }
 .mode-pick button[data-mode="hard"].selected { background: #b388ff; color: #fff; }
+/* ---- contenders tabs: same chunky picker look as the mode buttons ---- */
+#contenders-tabs { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 12px 0 4px; }
+#contenders-tabs .tab-btn {
+  font-size: 22px; font-weight: 900; padding: 12px 18px; border: 3px solid #111; border-radius: 12px;
+  background: #eee; transform: rotate(-2deg); min-height: 44px; cursor: pointer;
+}
+#contenders-tabs .tab-btn:nth-child(2) { transform: rotate(2deg); }
+#contenders-tabs .tab-btn:nth-child(3) { transform: rotate(-1deg); }
+#contenders-tabs .tab-btn.selected { background: #7cff00; transform: scale(1.12) rotate(0deg); }
+#contenders-tabs .tab-btn[data-tab="easy"].selected { background: #ff8a80; }
+#contenders-tabs .tab-btn[data-tab="hard"].selected { background: #b388ff; color: #fff; }
 .hint { font-size: 14px; color: #444; }
 .big-btn {
   display: block; width: 100%; margin: 18px 0 10px; padding: 18px; font-size: 26px; font-weight: 400;
@@ -207,7 +218,7 @@ tr.me td { outline: 3px solid #ff2e88; }
   #reaction-line { font-size: 19px; }
   .big-btn { font-size: 22px; padding: 16px; }
   .tagline { font-size: 17px; }
-  .timer-pick button, .mode-pick button { padding: 12px 14px; }
+  .timer-pick button, .mode-pick button, #contenders-tabs .tab-btn { padding: 12px 14px; }
 }
 
 /* ---- fullscreen: game fills the screen, card centred ---- */

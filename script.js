@@ -13,11 +13,10 @@
    category). A meme with audio: null plays SILENT — no generated/robot voice
    anywhere, ever (v2: only roast-14 Kermit + roast-34 Speed-laughing).
    That meme + voice pairing is the heart of every reaction.
-   A siren-type sting is only ONE optional surprise sound among others —
-   it is NOT the focus and NOT required. Occasionally (about 1 reaction in 3)
-   a short surprise sting plays too (audio/sfx/siren-01.mp3 or
-   audio/sfx/airhorn-01.mp3 if present, else a synthesised blip), so a roast
-   can still hit out of nowhere. Real meme audios: 78 of 80 reaction memes
+   NO surprise sting: every reaction plays ONLY its meme's ONE paired mp3
+   (the siren sting was removed 2026-11-27 — it layered a siren/airhorn over
+   the meme's own sound on ~1 reaction in 3). The airhorn plays only for the
+   rainbow finish and the result fanfare. Real meme audios: 78 of 80 reaction memes
    have a real paired MyInstants mp3 (v2 wired 32 more) + 6 timeout sounds +
    chicken cry x2 + Ohmagaa, Anime Wow, Speed bark x2, Speed scream, SIU,
    hamster laugh, Among Us role reveal + emergency meeting, evil laugh,
@@ -234,20 +233,6 @@ function init() {
       return audioCtx;
     } catch (e) { return null; }
   }
-  function synthSiren() { // sudden two-tone alarm, ~0.9s — the surprise
-    try {
-      var ctx = getAudioCtx(); if (!ctx) return;
-      var o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = 'square'; o.connect(g); g.connect(ctx.destination);
-      var t = ctx.currentTime;
-      g.gain.setValueAtTime(0.12, t);
-      o.frequency.setValueAtTime(880, t);
-      o.frequency.setValueAtTime(620, t + 0.22);
-      o.frequency.setValueAtTime(880, t + 0.44);
-      o.frequency.setValueAtTime(620, t + 0.66);
-      o.start(t); o.stop(t + 0.9);
-    } catch (e) {}
-  }
   function synthSting() { // sudden happy ascending sting
     try {
       var ctx = getAudioCtx(); if (!ctx) return;
@@ -265,7 +250,7 @@ function init() {
   function stopCurrentAudio() {
     // Cut playback: a few mp3s are longer than the 2-3s reaction overlay
     // (cheer-11 "Oh yeah" 14.73s, cheer-15 8.15s, cheer-13 applause 7.10s,
-    // cheer-09 baby laugh 6.59s, roast-08 6.12s, noob-02 7.29s, siren 6.25s).
+    // cheer-09 baby laugh 6.59s, roast-08 6.12s, noob-02 7.29s).
     // They must NEVER play whole — stop when the reaction advances.
     try {
       if (currentAudio) { currentAudio.pause(); currentAudio.currentTime = 0; }
@@ -344,21 +329,9 @@ function init() {
       });
     }
   }
-  function playSurpriseSting(kind) {
-    // Optional extra surprise, about 1 reaction in 3 — NOT the main sound.
-    // The main sound is always the paired mp3 / voice line (see playMemeAudio).
-    // One siren only (audio/sfx/siren-01.mp3, 6.25s — cut at 2.6s), used
-    // sparingly as one surprise sting among others, plus the airhorn.
-    if (!state.soundOn || Math.random() > 0.33) return;
-    var pool = (kind === 'roast' || kind === 'noob')
-      ? ['audio/sfx/siren-01.mp3', 'audio/sfx/airhorn-01.mp3', 'audio/sfx/siren-01.mp3']
-      : ['audio/sfx/airhorn-01.mp3', 'audio/sfx/airhorn-01.mp3'];
-    var file = pool[Math.floor(Math.random() * pool.length)];
-    tryPlayFile(file, 2600).then(function (played) {
-      if (played) return;
-      if (kind === 'roast' || kind === 'noob') synthSiren(); else synthSting();
-    });
-  }
+  // Surprise sting REMOVED 2026-11-27 (siren bug): it layered a siren/airhorn
+  // over the meme's own paired sound on ~1 reaction in 3. Reactions now play
+  // ONLY the paired mp3 (playMemeAudio) + the chicken cry on losses.
   function flashBody(kind) {
     // 2016 MLG colour flash: rapid hue shifts on the PAGE background only.
     // The game card stays solid white, so the question stays readable.
@@ -604,8 +577,7 @@ function init() {
       if (meme && meme.chicken) playChickenCry(cryLevel, 0);
       else if (meme) playMemeAudio(meme);
     } else {
-      if (!isWinErr) playSurpriseSting(kind); // the XP ding IS the sting for the Windows error
-      if (meme) playMemeAudio(meme);
+      if (meme) playMemeAudio(meme); // ONLY the meme's own paired sound — no extra sting on top (siren fix 2026-11-27)
       if (kind !== 'cheer') playChickenCry(cryLevel, 700); // cry follows the loss count
     }
     flashBody(kind); // 2016 MLG colour flash around the (still readable) card

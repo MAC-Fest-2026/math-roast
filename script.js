@@ -50,6 +50,12 @@ function sortContenders(list) {
     return (a.at || 0) - (b.at || 0);
   });
 }
+function contendersForMode(list, mode) {
+  // Only the entries played in one difficulty, still sorted best-first.
+  // Entries with no mode saved count as MEDIUM (the old default).
+  var m = String(mode || 'medium').toLowerCase();
+  return sortContenders(list).filter(function (e) { return (e.mode || 'medium').toLowerCase() === m; });
+}
 function sampleRound(pool, n) {
   var copy = pool.slice();
   for (var i = copy.length - 1; i > 0; i--) {
@@ -179,10 +185,10 @@ function randomLine(kind) {
 }
 
 if (typeof window !== 'undefined') {
-  window.MathRoast = { applyAnswer: applyAnswer, verdictFor: verdictFor, sortContenders: sortContenders, sampleRound: sampleRound, shuffledOptions: shuffledOptions, pickMeme: pickMeme, cleanName: cleanName, beat60: beat60, randomLine: randomLine, cryLevelFor: cryLevelFor, certificateFor: certificateFor, fastAnswer: fastAnswer, completionMusicFor: completionMusicFor, winErrFor: winErrFor, isEasyQuestion: isEasyQuestion, roastTierFor: roastTierFor, cheerTierFor: cheerTierFor, pickFromTier: pickFromTier };
+  window.MathRoast = { applyAnswer: applyAnswer, verdictFor: verdictFor, sortContenders: sortContenders, contendersForMode: contendersForMode, sampleRound: sampleRound, shuffledOptions: shuffledOptions, pickMeme: pickMeme, cleanName: cleanName, beat60: beat60, randomLine: randomLine, cryLevelFor: cryLevelFor, certificateFor: certificateFor, fastAnswer: fastAnswer, completionMusicFor: completionMusicFor, winErrFor: winErrFor, isEasyQuestion: isEasyQuestion, roastTierFor: roastTierFor, cheerTierFor: cheerTierFor, pickFromTier: pickFromTier };
 }
 if (typeof module !== 'undefined') {
-  module.exports = { applyAnswer: applyAnswer, verdictFor: verdictFor, sortContenders: sortContenders, sampleRound: sampleRound, shuffledOptions: shuffledOptions, pickMeme: pickMeme, cleanName: cleanName, beat60: beat60, randomLine: randomLine, cryLevelFor: cryLevelFor, certificateFor: certificateFor, fastAnswer: fastAnswer, completionMusicFor: completionMusicFor, winErrFor: winErrFor, isEasyQuestion: isEasyQuestion, roastTierFor: roastTierFor, cheerTierFor: cheerTierFor, pickFromTier: pickFromTier };
+  module.exports = { applyAnswer: applyAnswer, verdictFor: verdictFor, sortContenders: sortContenders, contendersForMode: contendersForMode, sampleRound: sampleRound, shuffledOptions: shuffledOptions, pickMeme: pickMeme, cleanName: cleanName, beat60: beat60, randomLine: randomLine, cryLevelFor: cryLevelFor, certificateFor: certificateFor, fastAnswer: fastAnswer, completionMusicFor: completionMusicFor, winErrFor: winErrFor, isEasyQuestion: isEasyQuestion, roastTierFor: roastTierFor, cheerTierFor: cheerTierFor, pickFromTier: pickFromTier };
 }
 
 /* ---------- browser app (only runs with a DOM) ---------- */
@@ -215,7 +221,7 @@ function init() {
   var SOUND_KEY = 'mathRoastSoundV1';
 
   var state = {
-    name: 'Anonymous', timerLimit: 8, mode: 'medium', score: 0, qIndex: 0, questions: [],
+    name: 'Anonymous', timerLimit: 8, mode: 'medium', contendersTab: 'medium', score: 0, qIndex: 0, questions: [],
     current: null, answered: false, timerId: null, timeLeft: 8, roundStart: 0,
     questionStart: 0, consecLosses: 0, winErrShown: false,
     streak: 0, bestStreak: store.get('mathRoastStreakBestV1', 0),
@@ -618,8 +624,8 @@ function init() {
     if (!best || state.score > best.score || (state.score === best.score && timeSecs < best.timeSecs)) {
       store.set(BEST_KEY, { name: entry.name, score: entry.score, timeSecs: timeSecs });
     }
-    var sorted = sortContenders(list);
-    var rank = sorted.findIndex(function (e) { return e.id === entry.id; }) + 1;
+    var modeList = contendersForMode(list, state.mode);
+    var rank = modeList.findIndex(function (e) { return e.id === entry.id; }) + 1;
 
     $('result-title').textContent = state.score === 20 ? 'PERFECT!' : state.score === 0 ? 'FULL NOOB!' : 'DONE!';
     $('result-name').textContent = state.name + ' — you played at ' + state.timerLimit + 's per question.';
@@ -627,7 +633,7 @@ function init() {
     $('final-score').textContent = state.score;
     $('result-verdict').textContent = verdictFor(state.score);
     $('result-time').textContent = 'Time: ' + timeSecs + ' seconds' + (fast ? ' — under 60!' : '');
-    $('result-rank').textContent = 'You are #' + rank + ' of ' + list.length + ' contender' + (list.length === 1 ? '' : 's') + '.';
+    $('result-rank').textContent = 'You are #' + rank + ' of ' + modeList.length + ' contender' + (modeList.length === 1 ? '' : 's') + ' in ' + state.mode.toUpperCase() + '.';
     $('rainbow-note').textContent = fast ? 'RAINBOW! You beat 60 seconds!' : 'Beat 60 seconds next time for the rainbow.';
     // Quirky certificate (just for fun — a joke certificate, not a real one).
     $('cert-title').textContent = certificateFor(state.score);
@@ -711,22 +717,30 @@ function init() {
   }
 
   /* ----- contenders ----- */
-  function renderContenders() {
-    var list = sortContenders(store.get(CONTENDERS_KEY, []));
+  function renderContenders(tab) {
+    // Three tabs, one per difficulty — each tab shows only that mode's rounds,
+    // sorted best-first, top 3 highlighted. The Mode column is gone: the tab
+    // already says the difficulty. Saved entries already carry their mode,
+    // so old rounds sort into the right tab with no data change.
+    if (tab) state.contendersTab = String(tab).toLowerCase();
+    var list = contendersForMode(store.get(CONTENDERS_KEY, []), state.contendersTab);
     var body = $('contenders-body'); body.innerHTML = '';
     var fastest = list.length ? Math.min.apply(null, list.map(function (e) { return e.timeSecs; })) : null;
     $('contenders-empty').style.display = list.length ? 'none' : 'block';
+    $('contenders-empty').textContent = 'No contenders yet in ' + state.contendersTab.toUpperCase() + '. Be the first to get roasted.';
     $('contenders-summary').textContent = list.length
-      ? list.length + ' contender' + (list.length === 1 ? '' : 's') + ' — fastest round: ' + fastest + 's.'
+      ? list.length + ' contender' + (list.length === 1 ? '' : 's') + ' in ' + state.contendersTab.toUpperCase() + ' — fastest round: ' + fastest + 's.'
       : '';
+    document.querySelectorAll('#contenders-tabs .tab-btn').forEach(function (b) {
+      b.classList.toggle('selected', b.dataset.tab === state.contendersTab);
+    });
     list.forEach(function (e, i) {
       var tr = document.createElement('tr');
       if (i < 3) tr.classList.add('top3');
       if (e.timeSecs === fastest) tr.classList.add('fastest');
       if (e.id === state.latestEntryId) tr.classList.add('me');
       var medal = i === 0 ? '🥇 ' : i === 1 ? '🥈 ' : i === 2 ? '🥉 ' : '';
-      var m = (e.mode || 'medium').toLowerCase();
-      tr.innerHTML = '<td>' + medal + (i + 1) + '</td><td>' + e.name + '</td><td>' + e.score + ' / 20</td><td>' + e.timeSecs + 's</td><td>' + e.timerLimit + 's</td><td><span class="mode-badge mode-' + m + '">' + m.toUpperCase() + '</span></td><td>' + (e.beat60 ? '<span class="badge">BEAT 60s 🌈</span>' : '') + '</td><td>' + e.date + '</td>';
+      tr.innerHTML = '<td>' + medal + (i + 1) + '</td><td>' + e.name + '</td><td>' + e.score + ' / 20</td><td>' + e.timeSecs + 's</td><td>' + e.timerLimit + 's</td><td>' + (e.beat60 ? '<span class="badge">BEAT 60s 🌈</span>' : '') + '</td><td>' + e.date + '</td>';
       body.appendChild(tr);
     });
   }
@@ -775,8 +789,11 @@ function init() {
   $('let-me-in-btn').addEventListener('click', startRound);
   $('play-again-btn').addEventListener('click', showLobby);
   $('home-btn').addEventListener('click', function () { showScreen('start-screen'); renderBest(); });
+  document.querySelectorAll('#contenders-tabs .tab-btn').forEach(function (b) {
+    b.addEventListener('click', function () { renderContenders(b.dataset.tab); });
+  });
   $('contenders-btn').addEventListener('click', function () { renderContenders(); showScreen('contenders-screen'); });
-  $('result-contenders-btn').addEventListener('click', function () { renderContenders(); showScreen('contenders-screen'); });
+  $('result-contenders-btn').addEventListener('click', function () { renderContenders(state.mode); showScreen('contenders-screen'); });
   $('back-btn').addEventListener('click', function () { showScreen('start-screen'); });
   var clearArmed = false;
   $('clear-contenders-btn').addEventListener('click', function () {
